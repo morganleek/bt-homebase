@@ -102,6 +102,10 @@
 						aspect-ratio: 5 / 3 !important;
 					}
 					@media (min-width: 782px) { 
+						& + .wp-block-group {
+							padding-left: 8px;
+							padding-right: 48px;
+						}
 						& + h3,
 						& + h4 {
 							padding-left: 8px;
