@@ -23,6 +23,8 @@ require get_template_directory() . '/inc/clip-paths.php';
 // Woocommerce 
 require get_template_directory() . '/inc/woocommerce.php';
 
+require get_template_directory() . '/inc/brand-logos.php';
+
 
 // Do stuff through this plugin
 class BoneThemeInit
