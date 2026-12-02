@@ -1,6 +1,7 @@
 import "./style.scss";
 import "./js/account";
 import { initQuantityChoices } from "./js/quantity-choices";
+import { initSelect2 } from "./js/select2";
 
 import "toastify-js/src/toastify.css"
 import "tiny-slider/src/tiny-slider.scss"
@@ -61,6 +62,9 @@ const closeSearch = () => {
 document.addEventListener( 'DOMContentLoaded', () => {
 	// Quantity field → radio buttons with prices (see inc/woocommerce.php)
 	initQuantityChoices();
+
+	// Select2 dropdowns in the Meet the Designer block (see src/app/js/select2.js)
+	initSelect2();
 
 	// document.querySelectorAll( ".wp-block-navigation__responsive-container-open.always-shown" ).forEach( link => {
 	// 	link.addEventListener( "click", ( e ) => {

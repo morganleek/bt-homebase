@@ -1,5 +1,12 @@
 <?php
 
+	// Enhanced (select2) dropdowns for the select fields in this block; initialised in
+	// src/app/js/select2.js. Both handles are registered by WooCommerce.
+	if ( ! is_admin() ) {
+		wp_enqueue_script( 'selectWoo' );
+		wp_enqueue_style( 'select2' );
+	}
+
 	echo "<div class=\"wp-block-meet-the-designer\">";
 
 		$args = [ 
