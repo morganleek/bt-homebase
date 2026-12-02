@@ -232,13 +232,13 @@ body.single-post .posted-on {
 
 
 /* Footer contact and hours: lines in a list sit at line height, not 21px apart (matches the landing page Visit us) */
-footer.wp-block-template-part .wp-block-columns :is(.wp-block-group, .wp-block-column) > p + p:not(#hb) {
-  margin-top: 0 !important;
-  margin-block-start: 0 !important; }
+// footer.wp-block-template-part .wp-block-columns :is(.wp-block-group, .wp-block-column) > p + p:not(#hb) {
+//   margin-top: 0 !important;
+//   margin-block-start: 0 !important; }
 
-footer.wp-block-template-part .wp-block-columns .is-layout-flex:has(> p + p) {
-  row-gap: 0 !important;
-}
+// footer.wp-block-template-part .wp-block-columns .is-layout-flex:has(> p + p) {
+//   row-gap: 0 !important;
+// }
 
 footer.wp-block-template-part .wp-block-columns .is-layout-flex:has(> p + p) > :is(h2, h3, h4, h5, h6) {
   margin-bottom: 16px !important;
