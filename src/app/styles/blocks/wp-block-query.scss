@@ -108,6 +108,12 @@
 							padding-right: 48px;
 						}
 					}
+					& ~ .wp-block-post-excerpt {
+						@media (min-width: 782px) { 
+							padding-left: 8px;
+							padding-right: 8px;
+						}
+					}
 				}
 				&.has-children {
 					@media (min-width: 782px) {
@@ -132,11 +138,15 @@
 					}
 				}
 				.display-location {
-					position: absolute;
-					bottom: 0;
-					right: 8px;
+					// position: absolute;
+					// bottom: 0;
+					// right: 8px;
 					.display-grid-ref {
-						display: none;
+						padding-left: 8px;
+						// display: none;
+						span:nth-child(2) {
+							display: none;
+						}
 					}
 				}
 			}
