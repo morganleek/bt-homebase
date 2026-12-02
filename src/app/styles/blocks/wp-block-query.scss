@@ -114,6 +114,9 @@
 							padding-right: 8px;
 						}
 					}
+					& ~ .display-location .display-grid-ref {
+						padding-left: 8px;
+					}
 				}
 				&.has-children {
 					@media (min-width: 782px) {
@@ -142,7 +145,7 @@
 					// bottom: 0;
 					// right: 8px;
 					.display-grid-ref {
-						padding-left: 8px;
+						
 						// display: none;
 						span:nth-child(2) {
 							display: none;
