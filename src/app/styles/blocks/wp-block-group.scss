@@ -48,6 +48,19 @@
 			display: grid;
 			grid-template-columns: 1fr auto;
 			gap: 1rem;
+			&#subForm {
+				grid-template-columns: 1fr 1fr 1fr auto;
+				button {
+					flex: 0 1 auto;
+				}
+				#mce-responses {
+					order: 100;
+					position: absolute;
+					top: 0;
+					transform: translate(0, -100%);
+					left: 0;
+				}
+			}
 			button {
 				display: flex;
 				gap: 15px;
