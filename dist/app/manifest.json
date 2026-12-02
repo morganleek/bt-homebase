@@ -1,6 +1,6 @@
 {
-  "main.css": "app/main-e2d70a0e.css",
-  "main.css.map": "app/main-e2d70a0e.css.map",
+  "main.css": "app/main-708ae9e8.css",
+  "main.css.map": "app/main-708ae9e8.css.map",
   "main.js": "app/main-179e40ca.js",
   "main.js.map": "app/main-179e40ca.js.map",
   "runtime.js": "app/runtime-a6cfdf8e.js",
@@ -24,11 +24,11 @@
         ],
         "css": [
           "app/vendors~main-a93ee486.css",
-          "app/main-e2d70a0e.css"
+          "app/main-708ae9e8.css"
         ],
         "css.map": [
           "app/vendors~main-a93ee486.css.map",
-          "app/main-e2d70a0e.css.map"
+          "app/main-708ae9e8.css.map"
         ]
       }
     }

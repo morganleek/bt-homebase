@@ -87,7 +87,7 @@ body.show-home-base-search {
 		border-radius: 12px;
 		padding: 4px;
 		display: grid;
-		grid-template-columns: 115px 1fr 40px;
+		grid-template-columns: 1fr 40px; // 115px 
 		position: relative;
 		z-index: 2;
 		select,
@@ -166,6 +166,9 @@ body.show-home-base-search {
 		}
 		.select-wrapper {
 			position: relative;
+			&:has(select) {
+				display: none;
+			}
 			// pointer-events: none;
 			// &::after {
 			// 	content: '';
@@ -188,6 +191,9 @@ body.show-home-base-search {
 			&:focus,
 			&:focus-visible {
 				outline: 0 none;
+			}
+			&::placeholder {
+				color: var(--wp--preset--color--brand-light-oliver);
 			}
 		}
 		button {
