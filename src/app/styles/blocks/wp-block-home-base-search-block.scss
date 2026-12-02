@@ -277,6 +277,14 @@ body.show-home-base-search {
 						text-overflow: ellipsis;
 						line-height: 1.5em;
 					}
+					.display-grid-ref {
+						gap: 2px;
+						cursor: default;
+						span:nth-child(2),
+						a {
+							display: none;
+						}
+					}
 				}
 			}
 		}
