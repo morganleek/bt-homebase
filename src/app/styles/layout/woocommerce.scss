@@ -270,6 +270,10 @@
 		div.images .woocommerce-product-gallery__wrapper {
 			border-radius: 16px;
 			overflow: hidden;
+			img {
+				aspect-ratio: 1;
+				object-fit: cover;
+			}
 		}
 		form.cart {
 			display: flex;
