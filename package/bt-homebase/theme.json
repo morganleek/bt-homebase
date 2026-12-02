@@ -313,7 +313,7 @@
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--gotham-narrow)",
 					"fontSize": "var(--wp--custom--typography--font-size--heading-3)",
-					"fontWeight": "400",
+					"fontWeight": "500",
 					"letterSpacing": "0",
 					"lineHeight": "var(--wp--custom--typography--line-height--heading-3)"
 				}
