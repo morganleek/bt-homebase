@@ -49,7 +49,10 @@
 			grid-template-columns: 1fr auto;
 			gap: 1rem;
 			&#subForm {
-				grid-template-columns: 1fr 1fr 1fr auto;
+				grid-template-columns: 1fr;
+				@media (min-width: 782px) { 
+					grid-template-columns: 1fr 1fr 1fr auto;
+				}
 				button {
 					flex: 0 1 auto;
 				}
