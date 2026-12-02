@@ -306,6 +306,36 @@
 					'keywords'        => [],
 				] );
 
+				acf_add_local_field_group( [
+					'key'      => 'group_course_reviews_block',
+					'title'    => 'Block: Course Reviews',
+					'fields'   => [
+						[
+							'key'           => 'field_course_reviews_product',
+							'label'         => 'Product',
+							'name'          => 'product',
+							'type'          => 'post_object',
+							'instructions'  => 'Show the reviews from this product. Leave empty to use the product being viewed.',
+							'post_type'     => [ 'product' ],
+							'post_status'   => [ 'publish' ],
+							'required'      => 0,
+							'allow_null'    => 1,
+							'multiple'      => 0,
+							'ui'            => 1,
+							'return_format' => 'id',
+						],
+					],
+					'location' => [
+						[
+							[
+								'param'    => 'block',
+								'operator' => '==',
+								'value'    => 'acf/course-reviews',
+							],
+						],
+					],
+				] );
+
 				// OBSN Login
 				acf_register_block_type( [ 
 					'name'            => 'obsn-login',

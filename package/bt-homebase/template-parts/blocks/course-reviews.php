@@ -1,5 +1,8 @@
-<?php 
-	if( $reviews = get_field( "reviews", get_the_ID() ) ) {
+<?php
+	// Product chosen in the block settings, otherwise the product being viewed.
+	$product_id = get_field( "product" ) ?: get_the_ID();
+
+	if( $reviews = get_field( "reviews", $product_id ) ) {
 		print "<div class='wp-block-course-reviews'>";
 			print "<div class='review-slider'>";
 				forEach( $reviews as $review ) {
