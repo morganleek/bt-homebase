@@ -276,7 +276,21 @@
 				return;
 			}
 
-			$max    = max( 1, (int) apply_filters( 'home_base_qty_choices_max', 4, $product ) );
+			$max = max( 1, (int) apply_filters( 'home_base_qty_choices_max', 4, $product ) );
+
+			// Respect the Min/Max Quantities product-level maximum. (With "allow combination"
+			// on a variable product that plugin doesn't put a max on the quantity input, so the
+			// JS can't see it until a variation is picked.)
+			$product_max = absint( $product->get_meta( 'maximum_allowed_quantity' ) );
+			if ( $product_max > 0 ) {
+				$max = min( $max, $product_max );
+			}
+
+			// Only one person allowed: nothing to choose, so don't show the radios at all.
+			if ( $max < 2 ) {
+				return;
+			}
+
 			$labels = [];
 			for ( $qty = 1; $qty <= $max; $qty++ ) {
 				/* translators: %d: number of attendees */
@@ -383,3 +397,38 @@
 		}
 	}
 	Home_Base_Quantity_Choices::init();
+
+
+	/**
+	 * Hide the quantity field for products whose Min/Max Quantities maximum is 1.
+	 *
+	 * WooCommerce renders the quantity input as hidden when min === max, so pin both to 1.
+	 * (Min/Max Quantities doesn't always apply the max itself, e.g. on a variable product
+	 * with "allow combination" on.)
+	 */
+	function home_base_max_one_quantity( WC_Product $product ) {
+		$max = absint( $product->get_meta( 'maximum_allowed_quantity' ) );
+		if ( ! $max && $product->is_type( 'variation' ) ) {
+			$parent = wc_get_product( $product->get_parent_id() );
+			$max    = $parent ? absint( $parent->get_meta( 'maximum_allowed_quantity' ) ) : 0;
+		}
+		return 1 === $max;
+	}
+
+	add_filter( 'woocommerce_quantity_input_args', function ( $args, $product ) {
+		if ( $product instanceof WC_Product && home_base_max_one_quantity( $product ) ) {
+			$args['min_value']   = 1;
+			$args['max_value']   = 1;
+			$args['input_value'] = 1;
+		}
+		return $args;
+	}, 20, 2 );
+
+	// Variable products: WooCommerce's variation script re-shows the quantity field when a
+	// variation is picked unless it's flagged as sold individually.
+	add_filter( 'woocommerce_available_variation', function ( $data, $product, $variation ) {
+		if ( home_base_max_one_quantity( $product ) || ( isset( $data['max_qty'] ) && 1 === (int) $data['max_qty'] ) ) {
+			$data['is_sold_individually'] = 'yes';
+		}
+		return $data;
+	}, 20, 3 );
