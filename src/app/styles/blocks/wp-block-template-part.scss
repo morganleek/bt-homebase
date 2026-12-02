@@ -174,12 +174,12 @@ footer.wp-block-template-part {
 					padding-right: 0 !important;
 					display: grid;
 					grid-template-columns: 1fr 1fr;
-					.wp-block-navigation__container {
-						gap: 16px;
-					}
-					p + p {
-						margin-top: 16px !important;
-					}
+					// .wp-block-navigation__container {
+					// 	gap: 16px;
+					// }
+					// p + p {
+					// 	margin-top: 16px !important;
+					// }
 				}
 			}
 		}
