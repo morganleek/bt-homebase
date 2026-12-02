@@ -333,15 +333,39 @@ body.show-home-base-search {
 }
 // "See all results ↗" link at the top right of the overlay results
 .wp-block-home-base-search-block .search-results .see-all-results {
-	display: block;
+	// display: block;
 	width: fit-content;
 	margin: 0 10px 16px auto;
-	color: var(--wp--preset--color--brand-charcoal);
-	font-size: 0.875rem;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-	transition: opacity 0.2s;
-	&:hover {
-		opacity: 0.6;
+	// color: var(--wp--preset--color--brand-charcoal);
+	font-size: 1rem;
+	// text-decoration: underline;
+	// text-underline-offset: 3px;
+	// transition: opacity 0.2s;
+
+	padding: 9px 15px;
+  line-height: 20px;
+	background: transparent none;
+  border-color: currentColor;
+  border-width: 1px;
+  border-style: solid;
+  color: var(--wp--preset--color--brand-charcoal);
+	align-items: center;
+  display: flex;
+	transition: all .2s;
+	font-weight: 500;
+	border-radius: 8px;
+	gap: 15px;
+	@media (hover: hover) {
+		&:hover {
+			text-decoration: none;
+			background-color: var(--wp--preset--color--brand-charcoal) !important;
+			color: #fff !important;
+		}
+	}
+	svg {
+		width: 10px;
+		height: 12px;
+		fill: var(--wp--preset--color--brand-yellow);
+		transition: all .2s;
 	}
 }
