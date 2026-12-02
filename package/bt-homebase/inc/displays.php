@@ -122,7 +122,7 @@ function bones_theme_display_order( $query ){
 
 add_action( 'pre_get_posts', 'bones_theme_display_order', 0); 
 
-function bones_theme_display_location_and_map( $post_id ) {
+function bones_theme_display_location_and_map( $post_id, $show_map = true ) {
 	$display_number = get_field('display_number', $post_id);
 	$display_grid_ref = get_field('display_grid_ref', $post_id);
 
@@ -137,7 +137,11 @@ function bones_theme_display_location_and_map( $post_id ) {
 		}
 		if($display_grid_ref) {
 			$map_pdf = get_field( 'map_pdf', 'option' );
-			$html .= "<li class=\"display-grid-ref\"><span>$display_grid_ref</span><span>View Map</span><a href=\"{$map_pdf['url']}\" target=\"_blank\"></a></li>";
+			if( $show_map ) {
+				$html .= "<li class=\"display-grid-ref\"><span>$display_grid_ref</span><span>View Map</span><a href=\"{$map_pdf['url']}\" target=\"_blank\"></a></li>";
+			} else {
+				$html .= "<li class=\"display-grid-ref\"><span>$display_grid_ref</span></li>";
+			}
 		}
 		$html .= "</ul>";
 	$html .= "</div>";

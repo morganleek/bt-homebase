@@ -331,3 +331,17 @@ body.show-home-base-search {
 .wp-block-cover .wp-block-cover__inner-container:has(.wp-block-home-base-search-block) {
 	z-index: 2;
 }
+// "See all results ↗" link at the top right of the overlay results
+.wp-block-home-base-search-block .search-results .see-all-results {
+	display: block;
+	width: fit-content;
+	margin: 0 10px 16px auto;
+	color: var(--wp--preset--color--brand-charcoal);
+	font-size: 0.875rem;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	transition: opacity 0.2s;
+	&:hover {
+		opacity: 0.6;
+	}
+}

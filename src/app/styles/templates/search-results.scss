@@ -1,0 +1,126 @@
+// Full search results page (templates/search.html)
+.hb-search-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--50);
+
+	&__empty {
+		text-align: center;
+		margin: var(--wp--preset--spacing--40) auto;
+		max-width: 544px;
+	}
+
+	&__section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wp--preset--spacing--30);
+	}
+
+	&__heading {
+		color: #000;
+		margin: 0;
+		font-size: 1.5rem;
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+	}
+
+	&__count {
+		font-size: 0.875rem;
+		color: var(--wp--preset--color--brand-charcoal);
+		opacity: 0.6;
+	}
+
+	&__grid {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--wp--preset--spacing--30);
+		@media (min-width: 600px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		@media (min-width: 1024px) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+}
+
+.hb-search-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+
+	&__image {
+		display: block;
+		position: relative;
+		aspect-ratio: 5 / 3;
+		border-radius: 24px;
+		overflow: hidden;
+		background-color: #E3E3E3;
+		&::before {
+			content: "";
+			width: 80px;
+			height: 80px;
+			background-color: #cdcdcd;
+			left: 50%;
+			top: 50%;
+			position: absolute;
+			transform: translate(-50%, -50%);
+			clip-path: url(#square-image-placeholder);
+		}
+		img {
+			position: relative;
+			z-index: 1;
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform 0.4s;
+		}
+		&:hover img {
+			transform: scale(1.03);
+		}
+	}
+
+	&__copy {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 0 8px;
+	}
+
+	&__title {
+		margin: 0;
+		font-size: 1.125rem;
+		line-height: 1.3em;
+		a {
+			color: var(--wp--preset--color--brand-charcoal);
+			text-decoration: none;
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	&__excerpt {
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.5em;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+
+	// Number + location only; no View Map link here
+	.display-location .display-grid-ref {
+		cursor: default;
+		&:hover {
+			opacity: 1;
+		}
+	}
+}

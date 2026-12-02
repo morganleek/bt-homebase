@@ -144,7 +144,7 @@
    *  - $tag_mode:    the user picked a tag suggestion, so primary = displays with that
    *                  exact tag, other = everything else that matches
    */
-  function hb_search_displays( $s, $tag_mode = false, $limit = 30 ) {
+  function hb_search_displays( $s, $tag_mode = false, $limit = 30, $full = false ) {
     $words = hb_search_words( $s );
     if ( empty( $words ) ) {
       return [ 'displays' => [], 'other_displays' => [] ];
@@ -249,14 +249,14 @@
       $other   = array_merge( $tiers['across_tags'], $tiers['content'] );
     }
 
-    $format = function( $id ) {
+    $format = function( $id ) use ( $full ) {
       return [
         'url'          => get_permalink( $id ),
         'title'        => get_the_title( $id ),
         'description'  => get_the_excerpt( $id ),
         'price'        => '',
-        'thumbnail'    => get_the_post_thumbnail_url( $id, 'post-thumbnail' ),
-        'location_map' => bones_theme_display_location_and_map( $id ),
+        'thumbnail'    => get_the_post_thumbnail_url( $id, $full ? 'medium_large' : 'post-thumbnail' ),
+        'location_map' => bones_theme_display_location_and_map( $id, ! $full ),
       ];
     };
 
@@ -266,144 +266,137 @@
     ];
   }
 
-  // Search
-  function hb_search() {
+  /**
+   * Gather search results, grouped into the overlay's sections.
+   *
+   * Shared by the AJAX overlay (hb_search) and the full results page (search.html).
+   *
+   * @param string $s         Search term (lowercased).
+   * @param string $post_type '' for all, or display|product|post.
+   * @param bool   $tag_mode  The term came from a tag suggestion.
+   * @param bool   $full      Full results page: no result caps, larger images.
+   */
+  function hb_get_search_results( $s, $post_type = '', $tag_mode = false, $full = false ) {
     global $wpdb;
-    
-    // $max_cat_results = 5;
-    $max_product_results = 10;
-    
-    // $repsonse = '';
-    $s = strtolower(sanitize_text_field($_REQUEST['s']));
-    $post_type = isset( $_REQUEST['post_type'] ) ? strtolower(sanitize_text_field($_REQUEST['post_type'])) : '';
+
+    $s = strtolower( trim( $s ) );
+    if ( $s === '' ) {
+      return [];
+    }
+
+    $cache_key = 'search_' . md5( $s . '|' . $post_type . '|' . (int) $tag_mode . '|' . (int) $full );
+    $results   = wp_cache_get( $cache_key, 'gcc' );
+    if ( $results ) {
+      return $results;
+    }
+
+    $max_product_results = $full ? 500 : 10;
+    $max_post_results    = $full ? -1 : 30;
+    $max_display_results = $full ? PHP_INT_MAX : 30;
+    $thumb_size          = $full ? 'medium_large' : 'post-thumbnail';
+
+    $reg_string = regifySearch( $s );
+
+    $results = [];
+    $results['s'] = $s;
+
+    if ( $post_type === 'post' || $post_type === '' ) {
+      // News articles
+      $posts = new WP_Query( [
+        'post_type'      => 'post',
+        'post_status'    => 'publish',
+        's'              => $s,
+        'posts_per_page' => $max_post_results,
+      ] );
+
+      if ( $posts->have_posts() ) {
+        while ( $posts->have_posts() ) {
+          $posts->the_post();
+          $results['posts'][] = [
+            'url'         => get_permalink(),
+            'title'       => get_the_title(),
+            'description' => get_the_excerpt(),
+            'price'       => '',
+            'thumbnail'   => get_the_post_thumbnail_url( get_the_ID(), $thumb_size ),
+          ];
+        }
+      }
+
+      wp_reset_postdata();
+    }
+
+    if ( $post_type === 'display' || $post_type === '' ) {
+      $results = array_merge( $results, hb_search_displays( $s, $tag_mode, $max_display_results, $full ) );
+    }
+
+    // Products
+    if ( ( $post_type === 'product' || $post_type === '' ) && $reg_string !== '' ) {
+      $sql = 'SELECT *,
+            IF(`post_title`   REGEXP "%1$s",  20, 0 )
+          + IF(`post_excerpt` REGEXP "%1$s", 5,  0)
+          + IF(`post_name`    REGEXP "%1$s", 1,  0)
+        AS `weight`
+        FROM (
+          SELECT * FROM `wp_posts`
+          WHERE `post_type` = "product"
+          AND `post_status` = "publish"
+        ) AS C
+        WHERE (
+            `post_title`   REGEXP "%1$s"
+          OR `post_excerpt` REGEXP "%1$s"
+          OR `post_name`    REGEXP "%1$s"
+        )
+        ORDER BY `weight` DESC
+        LIMIT %2$d';
+      $prepare = $wpdb->prepare(
+        $sql,
+        $reg_string,
+        $max_product_results
+      );
+
+      $sql_results = $wpdb->get_results( $prepare );
+
+      if ( $sql_results ) {
+        foreach ( $sql_results as $sql_result ) {
+          $product = wc_get_product( $sql_result->ID );
+          if ( ! $product ) {
+            continue;
+          }
+          // Thumb
+          $image_array = wp_get_attachment_image_src( $product->get_image_id(), $full ? $thumb_size : array( 150, 150 ) );
+          $image = $image_array !== false ? $image_array[0] : '';
+          // Add to Results Array
+          $results['products'][] = [
+            'url'         => get_permalink( $sql_result->ID ),
+            'title'       => $sql_result->post_title,
+            'description' => $full
+              ? wp_strip_all_tags( $product->get_short_description() )
+              : wp_trim_words( $product->get_short_description(), 8, '&hellip;' ),
+            'price'       => wc_price( $product->get_price() ),
+            'thumbnail'   => $image,
+          ];
+        }
+      }
+    }
+
+    // Cache values for 15min
+    wp_cache_set( $cache_key, $results, 'gcc', 900 );
+
+    return $results;
+  }
+
+  // Search (AJAX, used by the overlay)
+  function hb_search() {
+    $s = strtolower( sanitize_text_field( $_REQUEST['s'] ?? '' ) );
+    $post_type = isset( $_REQUEST['post_type'] ) ? strtolower( sanitize_text_field( $_REQUEST['post_type'] ) ) : '';
     // Set when the user picked a tag suggestion rather than typing freely
     $tag_mode = ! empty( $_REQUEST['tag'] );
 
-    // Check for cached values (keyed on everything that changes the result)
-    $cache_key = 'search_' . md5( $s . '|' . $post_type . '|' . (int) $tag_mode );
-    $results = wp_cache_get( $cache_key, 'gcc' );
-
-    if( !$results ) {
-      $reg_string = regifySearch( $s );
-  
-      if(empty($s)) {
-        wp_send_json_error('Empty search field');
-      }
-      
-      $results = [];
-      $results['s'] = $s;
-
-      if( $post_type === 'post' || $post_type === '' ) {
-        // News articles
-        $posts = new WP_Query( [ 
-          'post_type'      => 'post',
-          'post_status'    => 'publish',
-          's'              => $s,
-          'posts_per_page' => 30,
-        ] );
-  
-        if ( $posts->have_posts() ) {
-          while ( $posts->have_posts() ) {
-            $posts->the_post();
-            $results['posts'][] = [ 
-              'url'         => get_permalink(),
-              'title'       => get_the_title(),
-              'description' => get_the_excerpt(),
-              'price'       => '',
-              'thumbnail'   => get_the_post_thumbnail_url( get_the_ID(), 'post-thumbnail' ),
-            ];
-          }
-        } 
-  
-        wp_reset_postdata();
-      }
-      
-      if( $post_type === 'display' || $post_type === '' ) {
-        $results = array_merge( $results, hb_search_displays( $s, $tag_mode ) );
-      }
-
-      // Pages
-      // if( $post_type === 'page' || $post_type === '' ) {
-      //   $pages = new WP_Query( [ 
-      //     'post_type'      => 'page',
-      //     'post_status'    => 'publish',
-      //     's'              => $s,
-      //     'posts_per_page' => 5,
-      //   ] );
-
-      //   if ( $pages->have_posts() ) {
-      //     while ( $pages->have_posts() ) {
-      //       $pages->the_post();
-      //       $results['pages'][] = [ 
-      //         'url'         => get_permalink(),
-      //         'title'       => get_the_title(),
-      //         'description' => get_the_excerpt(),
-      //         'price'       => '',
-      //         'thumbnail'   => get_the_post_thumbnail_url( get_the_ID(), 'post-thumbnail' ),
-      //       ];
-      //     }
-      //   } 
-      //   wp_reset_postdata();
-      // }
-
-      // Products
-      if( $post_type === 'product' || $post_type === '' ) {
-        // Products via WP_Query
-        $sql = 'SELECT *,
-              IF(`post_title`   REGEXP "%1$s",  20, 0 )
-            + IF(`post_excerpt` REGEXP "%1$s", 5,  0)
-            + IF(`post_name`    REGEXP "%1$s", 1,  0)
-          AS `weight`
-          FROM (
-            SELECT * FROM `wp_posts` 
-            WHERE `post_type` = "product" 
-            AND `post_status` = "publish"
-          ) AS C
-          WHERE (
-              `post_title`   REGEXP "%1$s" 
-            OR `post_excerpt` REGEXP "%1$s"
-            OR `post_name`    REGEXP "%1$s"
-          )
-          ORDER BY `weight` DESC
-          LIMIT %2$d';
-        $prepare = $wpdb->prepare(
-          $sql, 
-          $reg_string,
-          $max_product_results
-        );
-        // $results['prod_sql'] = $prepare;
-          
-        $sql_results = $wpdb->get_results( $prepare );
-        
-        if($sql_results) {
-          foreach($sql_results as $sql_result) {
-            $product = wc_get_product( $sql_result->ID );
-            // Thumb
-            $product_thumb_id = $product->get_image_id( );
-            $image_array = wp_get_attachment_image_src( $product_thumb_id, array(150, 150) );
-            $image = '';
-            if($image_array !== false) {
-              $image = $image_array[0]; // URL
-            }
-            // Add to Results Array
-            $results['products'][] = [ 
-              'url'         => get_permalink( $sql_result->ID ),
-              'title'       => $sql_result->post_title,
-              'description' => wp_trim_words( $product->get_short_description(), 8, '&hellip;' ),
-              'price'       => wc_price( $product->get_price() ),
-              'thumbnail'   => $image,
-            ];
-          }
-        }
-
-        // Cache values for 15min
-      }
-      wp_cache_set( $cache_key, $results, 'gcc', 900 );
+    if ( empty( $s ) ) {
+      wp_send_json_error( 'Empty search field' );
     }
 
-    wp_send_json_success( $results );
-    
-    wp_die();
+    wp_send_json_success( hb_get_search_results( $s, $post_type, $tag_mode ) );
   }
 
   // Ajax
@@ -630,3 +623,112 @@
 
   add_action( 'wp_ajax_hb_migrate_display_galleries', 'hb_migrate_display_galleries' );
   add_action( 'wp_ajax_nopriv_hb_migrate_display_galleries', 'hb_migrate_display_galleries' );
+
+  /**
+   * Full search results page (templates/search.html → patterns/search.php)
+   *
+   * /?s=term[&type=display|product|post][&match=tag]
+   * Uses the same sections and matching as the overlay, without result caps.
+   * `type`/`match` are used instead of `post_type`/`tag` because those are core
+   * query vars (and post_type=product would hand over to WooCommerce's search).
+   */
+  function hb_search_page_params() {
+    $type = isset( $_GET['type'] ) ? sanitize_key( $_GET['type'] ) : '';
+    if ( ! in_array( $type, [ 'display', 'product', 'post' ], true ) ) {
+      $type = '';
+    }
+    return [
+      's'        => strtolower( trim( get_search_query( false ) ) ),
+      'type'     => $type,
+      'tag_mode' => isset( $_GET['match'] ) && $_GET['match'] === 'tag',
+    ];
+  }
+
+  function hb_search_card_html( array $item ) {
+    $url   = esc_url( $item['url'] );
+    $title = wp_kses_post( $item['title'] );
+    $alt   = esc_attr( wp_strip_all_tags( $item['title'] ) );
+
+    $html  = '<li class="hb-search-card">';
+    $html .= '<a class="hb-search-card__image" href="' . $url . '" tabindex="-1" aria-hidden="true">';
+    if ( ! empty( $item['thumbnail'] ) ) {
+      $html .= '<img src="' . esc_url( $item['thumbnail'] ) . '" alt="' . $alt . '" loading="lazy" />';
+    }
+    $html .= '</a>';
+    $html .= '<div class="hb-search-card__copy">';
+    $html .= '<h3 class="hb-search-card__title"><a href="' . $url . '">' . $title . '</a></h3>';
+    if ( ! empty( $item['description'] ) ) {
+      $html .= '<p class="hb-search-card__excerpt">' . esc_html( wp_strip_all_tags( html_entity_decode( $item['description'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) . '</p>';
+    }
+    if ( ! empty( $item['location_map'] ) ) {
+      $html .= $item['location_map'];
+    }
+    $html .= '</div>';
+    $html .= '</li>';
+
+    return $html;
+  }
+
+  function hb_search_results_shortcode() {
+    $params = hb_search_page_params();
+    $s      = $params['s'];
+
+    if ( $s === '' ) {
+      return '<p class="hb-search-page__empty">Enter a word above to search displays, courses and articles.</p>';
+    }
+
+    $results = hb_get_search_results( $s, $params['type'], $params['tag_mode'], true );
+    $term    = esc_html( $s );
+
+    // Same sections, headings and order as the overlay
+    $sections = [
+      'displays'       => 'Displays &amp; Showrooms',
+      'other_displays' => 'Other displays &amp; showrooms mentioning &ldquo;' . $term . '&rdquo;',
+      'products'       => 'Courses &amp; Masterclasses',
+      'posts'          => 'Blog',
+    ];
+
+    $html  = '<div class="hb-search-page">';
+    $count = 0;
+
+    foreach ( $sections as $key => $heading ) {
+      if ( empty( $results[ $key ] ) ) {
+        continue;
+      }
+      $count += count( $results[ $key ] );
+      $html  .= '<section class="hb-search-page__section hb-search-page__section--' . esc_attr( $key ) . '">';
+      $html  .= '<h2 class="hb-search-page__heading">' . $heading . ' <span class="hb-search-page__count">' . count( $results[ $key ] ) . '</span></h2>';
+      $html  .= '<ul class="hb-search-page__grid">';
+      foreach ( $results[ $key ] as $item ) {
+        $html .= hb_search_card_html( $item );
+      }
+      $html .= '</ul></section>';
+    }
+
+    if ( $count === 0 ) {
+      $html .= '<p class="hb-search-page__empty">No results found for &ldquo;' . $term . '&rdquo;.<br />Try a different word, check the spelling, or browse our <a href="/displays/">Displays &amp; Showrooms</a> to see everything in one place.</p>';
+    }
+
+    $html .= '</div>';
+
+    return $html;
+  }
+  add_shortcode( 'hb_search_results', 'hb_search_results_shortcode' );
+
+  // Server-rendered block used by patterns/search.php
+  function hb_register_search_results_block() {
+    register_block_type( 'bt-homebase/search-results', [
+      'render_callback' => 'hb_search_results_shortcode',
+    ] );
+  }
+  add_action( 'init', 'hb_register_search_results_block' );
+
+  // The results page doesn't use the main query, so keep it cheap
+  function hb_search_page_main_query( $query ) {
+    if ( ! is_admin() && $query->is_main_query() && $query->is_search() && empty( $query->get( 'post_type' ) ) ) {
+      $query->set( 'post_type', 'post' );
+      $query->set( 'posts_per_page', 1 );
+      $query->set( 'no_found_rows', true );
+    }
+  }
+  add_action( 'pre_get_posts', 'hb_search_page_main_query', 20 );
