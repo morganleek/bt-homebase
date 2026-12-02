@@ -165,6 +165,9 @@ class BoneThemeInit
 			$block_content = preg_replace( $pass_regex, "id=\"user_pass\" placeholder=\"Password\" ", $block_content );
 		}
 
+		if( $block['blockName'] === "core/post-time-to-read" ) {
+			$block_content = preg_replace( "/(\d+)\s+minutes?/i", "$1-minute read", $block_content );
+		}
 		// error_log( $block['blockName'], 0 );
 
 		return $block_content;
