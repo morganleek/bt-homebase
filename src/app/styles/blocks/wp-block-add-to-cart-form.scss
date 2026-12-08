@@ -6,6 +6,7 @@
 // (see inc/woocommerce.php), i.e. between the quantity and the Add to cart button.
 // Give them a full row of their own so they aren't squeezed in beside either.
 form.cart > table.thwepo-extra-options,
+form.cat > table.thwepo_variable.extra-options,
 form.cart .woocommerce-variation-add-to-cart > table.thwepo-extra-options {
 	grid-column: 1 / -1;
 	flex-basis: 100%;
@@ -13,11 +14,13 @@ form.cart .woocommerce-variation-add-to-cart > table.thwepo-extra-options {
 }
 
 form.cart .woocommerce-variation-add-to-cart:has(> table.thwepo-extra-options),
-form.cart .wp-block-group:has(> table.thwepo-extra-options) {
+form.cart .wp-block-group:has(> table.thwepo-extra-options),
+form.cart .wp-block-group:has(> table.thwepo_variable.extra-options) {
 	flex-wrap: wrap;
 }
 
-form.cart .wp-block-group > table.thwepo-extra-options {
+form.cart .wp-block-group > table.thwepo-extra-options,
+form.cart .wp-block-group > table.thwepo_variable.extra-options {
 	flex-basis: 100%;
 	margin: 0;
 }

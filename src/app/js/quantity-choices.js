@@ -33,8 +33,10 @@ const setup = ( form, data, index ) => {
 	const button = form.querySelector( '.single_add_to_cart_button, button[type="submit"]' );
 
 	// Has the customer picked a quantity yet? Kept separately from input.value because
-	// WooCommerce resets the input to the variation's minimum whenever one is chosen.
+	// WooCommerce / Min/Max Quantities reset the input to the variation's minimum whenever
+	// one is chosen, so the picked quantity is remembered too and restored on re-render.
 	let chosen = false;
+	let chosenQty = null;
 
 	// Block adding to cart until a quantity is picked (only while the radios are shown).
 	const updateButton = () => {
@@ -45,10 +47,10 @@ const setup = ( form, data, index ) => {
 		}
 	};
 
+	// Always notify listeners, even if the value looks unchanged: other scripts (WooCommerce,
+	// Min/Max Quantities) set the input with jQuery .val() without firing `change`, so the
+	// Extra Product Options conditions may still reflect an older quantity.
 	const setQuantity = ( qty ) => {
-		if ( String( input.value ) === String( qty ) ) {
-			return;
-		}
 		input.value = qty;
 		input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
@@ -88,10 +90,14 @@ const setup = ( form, data, index ) => {
 			return;
 		}
 
-		const current = parseInt( input.value, 10 );
 		let selected = null;
 		if ( chosen ) {
-			selected = quantities.includes( current ) ? current : quantities[ 0 ];
+			if ( quantities.includes( chosenQty ) ) {
+				selected = chosenQty;
+			} else {
+				const current = parseInt( input.value, 10 );
+				selected = quantities.includes( current ) ? current : quantities[ 0 ];
+			}
 		}
 
 		list.innerHTML = '';
@@ -111,6 +117,7 @@ const setup = ( form, data, index ) => {
 			radio.checked = qty === selected;
 			radio.addEventListener( 'change', () => {
 				chosen = true;
+				chosenQty = qty;
 				setQuantity( qty );
 				updateButton();
 			} );
@@ -157,6 +164,9 @@ const setup = ( form, data, index ) => {
 	if ( $ ) {
 		// Defer so WooCommerce has applied the variation's min/max to the input first.
 		$( form ).on( 'found_variation', ( e, variation ) => setTimeout( () => render( variation.variation_id ) ) );
+		// show_variation fires later than found_variation, and Min/Max Quantities silently resets the
+		// input to the variation's minimum there, so render again to restore the customer's choice.
+		$( form ).on( 'show_variation', ( e, variation ) => setTimeout( () => render( variation.variation_id ) ) );
 		$( form ).on( 'reset_data', () => setTimeout( () => render( null ) ) );
 	}
 };

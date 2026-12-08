@@ -150,23 +150,24 @@
 	add_action( 'woocommerce_checkout_before_customer_details', 'homebase_woocommerce_checkout_before_customer_details', 20 );
 
 	/**
-	 * Extra Product Options: render the "Before Add To Cart Button" sections
-	 * (table.thwepo-extra-options) directly after the quantity field.
+	 * Extra Product Options Pro: render the "Before Add To Cart Button" sections
+	 * (and the plugin's price table) directly before the add to cart button.
 	 *
 	 * The Add to Cart with Options block fires the classic add-to-cart hooks before
 	 * and after its inner blocks, so nothing fires between the quantity selector and
 	 * the button. Instead the plugin's output is captured where it normally renders
-	 * and re-inserted after the quantity selector block (or the classic quantity hook).
+	 * and re-inserted after the quantity selector block (or the classic quantity hook),
+	 * which is immediately before the button.
 	 */
-	final class Home_Base_THWEPOF_After_Quantity {
-		const HOOK = 'home_base_thwepof_before_add_to_cart_button';
+	final class Home_Base_THWEPO_Before_Button {
+		const HOOK = 'home_base_thwepo_before_add_to_cart_button';
 
 		private static $in_block = 0;
 		private static $pending  = '';
 
 		public static function init() {
 			// Point the plugin at our own action so we control where its output lands.
-			add_filter( 'thwepof_hook_name_before_add_to_cart_button', fn() => self::HOOK );
+			add_filter( 'hook_name_before_add_to_cart_button', fn() => self::HOOK );
 
 			add_action( 'woocommerce_before_add_to_cart_button', [ __CLASS__, 'capture' ], 10 );
 			add_action( 'woocommerce_after_add_to_cart_quantity', [ __CLASS__, 'flush_classic' ], 10 );
@@ -183,11 +184,14 @@
 			do_action( self::HOOK );
 			$html = ob_get_clean();
 
-			// Keep the field-name list where it was: it's required for validation, and the
-			// block uses form inputs in this hook's output to decide to render a real <form>.
-			if ( preg_match( '/<input[^>]*id="thwepof_product_fields"[^>]*>/', $html, $match ) ) {
-				echo $match[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by the plugin.
-				$html = str_replace( $match[0], '', $html );
+			// Keep the plugin's hidden state inputs (thwepo_product_fields, thwepo_disabled_fields,
+			// thwepo_product_price, ...) where they were: they're required for validation and pricing,
+			// and the block uses form inputs in this hook's output to decide to render a real <form>.
+			if ( preg_match_all( '/<input\b[^>]*\bid="thwepo_[a-z_]+"[^>]*>/i', $html, $matches ) ) {
+				foreach ( $matches[0] as $input ) {
+					echo $input; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by the plugin.
+					$html = str_replace( $input, '', $html );
+				}
 			}
 
 			// Grouped products have a quantity per child product, so leave their sections where they were.
@@ -239,7 +243,7 @@
 			return $content;
 		}
 	}
-	Home_Base_THWEPOF_After_Quantity::init();
+	Home_Base_THWEPO_Before_Button::init();
 
 
 	/**

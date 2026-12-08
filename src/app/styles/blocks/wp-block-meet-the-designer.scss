@@ -193,7 +193,7 @@
 			}
 		}
 	}
-	table.thwepo-extra-options {
+	table.extra-options {
 		margin-bottom: 1.6em;
 		tbody {
 			display: grid;
@@ -202,14 +202,14 @@
 			tr:has(td > h1), 
 			tr:has(td > h2), 
 			tr:has(td > h3),
-			tr:has(td > input[type="checkbox"]) {
+			tr.thwepo_checkbox {
 				grid-column: span 2;
 			}
 			// h1, h2, h3 {
 			// }
 			.woocommerce & {
 				select, 
-				select.thwepof-input-field {
+				select.thwepo-input-field {
 					background: #fff !important;
 					color: var(--wp--preset--color--brand-oliver);
 					padding-left: 7px !important;
