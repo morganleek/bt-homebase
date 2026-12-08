@@ -2,7 +2,7 @@
 	$terms = get_the_terms( get_the_ID(), 'product_cat' );
 	if( $terms !== false ) {
 		// Check is a course
-		$terms_filtered = array_filter( $terms, fn( $t ) => $t->slug === "courses" );
+		$terms_filtered = array_filter( $terms, fn( $t ) => $t->slug === "courses-masterclasses" );
 		if( count( $terms_filtered) > 0 ) {
 			?>
 				<?php if( $course_structure = get_field('column_one', get_the_ID()) ) { ?>
