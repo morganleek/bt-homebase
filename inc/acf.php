@@ -273,6 +273,17 @@
 					'keywords'        => [],
 				] );
 
+				// Course Structure (What You'll Learn)
+				acf_register_block_type( [
+					'name'            => 'course-structure',
+					'title'           => __( 'Course Structure' ),
+					'description'     => __( 'The "What You’ll Learn" section for course products.' ),
+					'render_template' => 'template-parts/blocks/course-structure.php',
+					'category'        => 'formatting',
+					'icon'            => 'welcome-learn-more',
+					'keywords'        => [ 'course', 'learn' ],
+				] );
+
 				// Course Sponsors
 				acf_register_block_type( [ 
 					'name'            => 'course-sponsors',
