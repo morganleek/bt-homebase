@@ -27,6 +27,24 @@
 	}
 }
 
+@mixin text-area {
+	width: 100%;
+	height: 120px;
+	padding: 10px 8px;
+	border-radius: 8px;
+	color: var(--wp--preset--color--brand-oliver);
+	border: none;
+	font-family: var(--wp--preset--font-family--gotham-narrow);
+	font-size: 1rem;
+	font-weight: 500;
+	&::placeholder {
+		color: #DBD6D1;
+	}
+	&:focus-visible {
+		outline: 1px auto #fff;
+	}
+}
+
 @mixin text-input-underline {
 	color: var(--wp--preset--color--brand-charcoal);
 	background-color: #fff;

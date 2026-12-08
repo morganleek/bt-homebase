@@ -65,6 +65,10 @@ button {
 	@include mixins.button;
 }
 
+textarea {
+	@include mixins.text-area;	
+}
+
 .display-location {
 	ul {
 		list-style: none;

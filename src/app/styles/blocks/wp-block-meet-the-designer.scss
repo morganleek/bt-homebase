@@ -194,6 +194,7 @@
 		}
 	}
 	table.extra-options {
+		min-width: 100%;
 		margin-bottom: 1.6em;
 		tbody {
 			display: grid;
@@ -202,11 +203,10 @@
 			tr:has(td > h1), 
 			tr:has(td > h2), 
 			tr:has(td > h3),
-			tr.thwepo_checkbox {
+			tr.thwepo_checkbox,
+			tr.two-col {
 				grid-column: span 2;
 			}
-			// h1, h2, h3 {
-			// }
 			.woocommerce & {
 				select, 
 				select.thwepo-input-field {
